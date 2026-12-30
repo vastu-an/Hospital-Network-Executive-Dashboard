@@ -23,7 +23,7 @@ Ad-hoc analyses: emergency admissions by month, high-cost patient groups, and em
 
 ## Data
 
-`healthcare_dataset.csv` has 55,500 rows and 15 columns. Source: **[add the source link]**
+`healthcare_dataset.csv` has 55,500 rows and 15 columns. Source: https://www.kaggle.com/datasets/prasad22/healthcare-dataset?resource=download
 
 ## Data preparation
 
@@ -61,4 +61,4 @@ To view the dashboard, download the HTML file and open it in a browser.
 
 ## Author
 
-**[Your name]** · [LinkedIn profile link]
+Utsav Anand · www.linkedin.com/in/vastuan
