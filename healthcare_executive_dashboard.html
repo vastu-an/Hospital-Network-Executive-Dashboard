@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hospital Network Executive Dashboard</title>
+<style>
+:root{--bg:#eef3f4;--card:#fff;--ink:#12303a;--mut:#587079;--teal:#0b6e75;--soft:#b9d9da;--amber:#b86e00;--line:#dbe6e8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+header{background:#0c3b46;color:#fff;padding:28px max(20px,calc((100% - 1200px)/2))}h1{margin:0;font-size:28px}header p{margin:4px 0 0;color:#c4dfe0}
+main{max-width:1240px;margin:auto;padding:20px}h2{font-size:19px;margin:34px 0 12px}h3{font-size:15px;margin:0 0 2px}
+.bar{display:flex;flex-wrap:wrap;gap:14px;align-items:end}label{font-size:12px;color:var(--mut);display:grid;gap:3px}
+select,button{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}button{cursor:pointer}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(12,1fr)}.c{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;grid-column:span 6;min-width:0}
+.k{grid-column:span 3}.k b{display:block;font-size:30px;line-height:1.3}.k span,small,.f{color:var(--mut);font-size:13px}.w{grid-column:span 12}.t{grid-column:span 4}
+.f{margin:0 0 8px}.i{border-left:4px solid var(--teal)}.a{border-left-color:var(--amber)}svg{width:100%;height:auto;display:block}svg text{font-size:12px;fill:var(--mut)}[data-tip]{cursor:pointer}
+#tip{position:fixed;pointer-events:none;background:#12303a;color:#fff;padding:6px 10px;border-radius:6px;font-size:13px;display:none;z-index:9}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+@media(max-width:850px){.c,.t,.w{grid-column:span 12}.k{grid-column:span 6}td,th{display:block;border:0;padding:3px 0}tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}}
+@media(max-width:480px){.k{grid-column:span 12}}
+</style></head><body>
+<header><h1>Hospital Network Executive Dashboard</h1><p>Admissions, billing, payer mix and emergency care. Reporting period: May 2019 to May 2024.</p></header>
+<main>
+<div class="bar"><label>Year (billing trend)<select id="y"></select></label><label>Medical condition<select id="co"></select></label><label>Insurance provider<select id="in"></select></label><button id="reset">Reset filters</button></div>
+<h2>Headline measures</h2><div class="grid" id="kpis"></div>
+<h2>Executive summary</h2><div class="grid" id="sum"></div>
+<h2>Demand, patients and payers</h2><div class="grid">
+<div class="c"><h3>Demand is spread evenly across six conditions</h3><p class="f">Only 123 admissions separate the highest (Arthritis) from the lowest (Asthma). Plan capacity across all six.</p><div id="cond"></div></div>
+<div class="c"><h3>No single insurer dominates</h3><p class="f">Each of five providers holds about a fifth of admissions. Cigna is largest.</p><div id="ins"></div></div>
+<div class="c w"><h3>Average billing shows no sustained rise or fall</h3><p class="f" id="tf"></p><div id="trend"></div></div>
+<div class="c"><h3>A broad adult patient base</h3><p class="f">Average age is 51.5 (range 13 to 89). Services need to cover all adult age groups.</p><div id="age"></div></div>
+<div class="c"><h3>Older patients are not billed more on average</h3><p class="f">Age alone is a weak guide for cost control.</p><div id="senior"></div></div></div>
+<h2>Operational watch list</h2><div class="grid">
+<div class="c w"><h3>Emergency admissions by calendar month, all years combined</h3><p class="f">Volume stays between 1,452 and 1,573. Staff for steady year-round demand, with July the highest month.</p><div id="em"></div></div>
+<div class="c k i a" style="grid-column:span 6"><span>High-cost cases for finance review</span><b>5,497</b><small>The top 10% of admissions by billing amount.</small></div>
+<div class="c k i a" style="grid-column:span 6"><span>Emergency cases with abnormal test results</span><b>6,038</b><small>One in three emergency admissions (33.4%). Priority for clinical review.</small></div></div>
+<h2>Management takeaways</h2><div class="c"><table><tr><th>What is happening</th><th>Why it matters</th><th>What to do</th></tr>
+<tr><td>6,038 emergency admissions had abnormal results.</td><td>These are urgent cases with a clinical warning sign.</td><td>Confirm each has a follow-up owner and a review deadline.</td></tr>
+<tr><td>5,497 admissions fall in the top 10% of billing.</td><td>Large bills carry the most financial exposure per case.</td><td>Have finance review them for accuracy and common drivers.</td></tr>
+<tr><td>Emergency demand is steady all year.</td><td>There is no clear low season to scale back.</td><td>Keep baseline emergency staffing consistent.</td></tr>
+<tr><td>Conditions and insurers are evenly balanced.</td><td>Concentration risk is low, and no one area explains demand.</td><td>Invest across services and monitor the mix for shifts.</td></tr>
+<tr><td>Average billing is flat and similar for patients 60+.</td><td>Neither time nor age explains cost differences.</td><td>Look at other drivers before setting cost targets.</td></tr></table></div>
+</main><div id="tip"></div>
+<script>
+const N=54966,AVG=25594.536582,EM=18102,f=n=>Math.round(n).toLocaleString('en-US'),pc=n=>(n/N*100).toFixed(1)+'%',$=id=>document.getElementById(id);
+const C={Arthritis:9218,Diabetes:9216,Hypertension:9151,Obesity:9146,Cancer:9140,Asthma:9095},I={Cigna:11139,Medicare:11039,UnitedHealthcare:11014,'Blue Cross':10952,Aetna:10822};
+const T=[25897,26324,25929,25457,24916,25995,25903,25683,25860,25342,25534,25228,25597,26052,24809,25526,24889,25050,25349,26223,25548,25629,26073,25775,25036,26102,25740,25541,25192,26805,25669,24994,25562,24830,25853,25704,25601,25285,25882,25114,25718,25800,26358,25249,26045,25505,24475,25612,24766,26095,25157,25619,25700,26756,25562,26102,25837,25704,25311,24930,25465];
+const MN='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),L=T.map((_,i)=>MN[(i+4)%12]+' '+(2019+Math.floor((i+4)/12)));
+const tip=s=>`data-tip="${s}"`,svg=(h,s)=>`<svg viewBox="0 0 ${s} ${h[1]}" role="img">${h[0]}</svg>`;
+function hbar(d,sel){let y=0,h='',max=Math.max(...Object.values(d));for(const[k,v]of Object.entries(d)){h+=`<g ${tip(`${k}: ${f(v)} admissions (${pc(v)})`)} data-k="${k}"><text x="0" y="${y+18}">${k}</text><rect x="120" y="${y+4}" width="${v/max*330}" height="20" rx="3" fill="${!sel||sel==k?'#0b6e75':'#b9d9da'}"/><text x="${126+v/max*330}" y="${y+18}">${f(v)}</text></g>`;y+=32}return svg([h,y],500)}
+function cols(names,vals,w,tips){let max=Math.max(...vals),s=(w-20)/vals.length,h='';vals.forEach((v,i)=>{let b=v/max*160,x=10+i*s;h+=`<g ${tip(tips[i])}><rect x="${x+s*.12}" y="${185-b}" width="${s*.76}" height="${b}" rx="3" fill="${v==max?'#0b6e75':'#6fabae'}"/><text x="${x+s/2}" y="${178-b}" text-anchor="middle">${f(v)}</text><text x="${x+s/2}" y="203" text-anchor="middle">${names[i]}</text></g>`});return svg([h,210],w)}
+function line(yr){const id=T.map((_,i)=>i).filter(i=>!yr||L[i].endsWith(yr)),v=id.map(i=>T[i]),n=id.length,X=j=>60+j*(1080/Math.max(n-1,1)),Y=a=>220-(a-24000)/3000*200;let h='';
+for(let a=24000;a<=27000;a+=1000)h+=`<line x1="55" x2="1145" y1="${Y(a)}" y2="${Y(a)}" stroke="#dbe6e8"/><text x="0" y="${Y(a)+4}">${f(a)}</text>`;
+h+=`<polyline fill="none" stroke="#0b6e75" stroke-width="2.5" points="${v.map((a,j)=>X(j)+','+Y(a))}"/>`;
+v.forEach((a,j)=>{h+=`<circle ${tip(`${L[id[j]]}: about ${f(a)}`)} cx="${X(j)}" cy="${Y(a)}" r="5" fill="#0b6e75"/>`;if(yr||j%12==0)h+=`<text x="${X(j)}" y="245" text-anchor="middle">${yr?L[id[j]].slice(0,3):L[id[j]]}</text>`});
+$('trend').innerHTML=svg([h,252],1160);const lo=Math.min(...v),hi=Math.max(...v);
+$('tf').textContent=`${yr||'Whole period'}: monthly averages ran from about ${f(lo)} (${L[id[v.indexOf(lo)]]}) to ${f(hi)} (${L[id[v.indexOf(hi)]]}).${yr=='2019'||yr=='2024'?' This is a part year.':''}`}
+function draw(){const co=$('co').value,ins=$('in').value,card=(l,v,s)=>`<div class="c k"><span>${l}</span><b>${v}</b><small>${s}</small></div>`;
+$('kpis').innerHTML=card('Total admissions',f(N),'All conditions and insurers')+card('Total billing',(AVG*N/1e9).toFixed(2)+'B','Network total')+card('Average billing per admission',f(AVG),'Network average')+card('Average patient age','51.5','Years')+
+card(co?co+' admissions':'Leading condition',f(C[co||'Arthritis']),(co?'':'Arthritis, ')+pc(C[co||'Arthritis'])+' of admissions')+card(ins?ins+' admissions':'Largest insurer',f(I[ins||'Cigna']),(ins?'':'Cigna, ')+pc(I[ins||'Cigna'])+' of admissions')+card('Emergency admissions',f(EM),pc(EM)+' of admissions')+card('Abnormal emergency cases','6,038','33.4% of emergencies');
+$('cond').innerHTML=hbar(C,co);$('ins').innerHTML=hbar(I,ins);line($('y').value)}
+$('sum').innerHTML=[['Scale','54,966 admissions and about 1.41B in billing over the period.'],['Balanced demand','Six conditions each account for roughly one sixth of admissions.'],['Stable pricing','Average billing shows no sustained upward or downward trend.'],['Balanced payers','Five insurers each cover about 20% of admissions.'],['Steady emergency load','No month stands far apart, so demand is year-round.'],['Review priority','6,038 abnormal emergency cases and 5,497 high-cost cases need attention.']].map((s,i)=>`<div class="c t i ${i==5?'a':''}"><h3>${s[0]}</h3><small>${s[1]}</small></div>`).join('');
+const AG=['13–31','32–50','51–69','70–89'],AV=[11170,15389,15566,12842];
+$('age').innerHTML=cols(AG,AV,500,AV.map((v,i)=>`Ages ${AG[i]}: about ${f(Math.round(v/100)*100)} admissions`));
+$('senior').innerHTML=cols(['All patients','Aged 60 and over'],[25595,25564],500,['All patients: 25,595 average billing','Aged 60+: 25,564 average billing']);
+const E=[1547,1452,1528,1473,1533,1483,1573,1533,1500,1490,1462,1528];$('em').innerHTML=cols(MN,E,1160,E.map((v,i)=>`${MN[i]}: ${f(v)} emergency admissions`));
+const fill=(id,a)=>$(id).innerHTML='<option value="">All</option>'+a.map(x=>`<option>${x}</option>`).join('');
+fill('y',[2019,2020,2021,2022,2023,2024]);fill('co',Object.keys(C));fill('in',Object.keys(I));
+['y','co','in'].forEach(i=>$(i).onchange=draw);$('reset').onclick=()=>{['y','co','in'].forEach(i=>$(i).value='');draw()};
+for(const[b,s]of[['cond','co'],['ins','in']])$(b).onclick=e=>{const g=e.target.closest('[data-k]');if(g){$(s).value=$(s).value==g.dataset.k?'':g.dataset.k;draw()}};
+document.onmousemove=document.onclick=e=>{const g=e.target.closest('[data-tip]'),t=$('tip');t.style.display=g?'block':'none';if(g){t.textContent=g.dataset.tip;t.style.left=Math.min(e.clientX+12,innerWidth-t.offsetWidth-8)+'px';t.style.top=e.clientY+14+'px'}};
+draw();
+</script></body></html>
